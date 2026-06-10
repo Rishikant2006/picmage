@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Picmage — Discover &amp; Save Ideas</title>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--red:#e60023;--redd:#ad081b;--bg:#efefef;--white:#fff;--text:#111;--muted:#767676;--r:16px;--nav:64px;--pbar:50px}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;height:var(--nav);background:var(--white);box-shadow:0 1px 0 rgba(0,0,0,.08);display:flex;align-items:center;gap:10px;padding:0 16px}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;flex-shrink:0}
+.logo-ic{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#e60023,#ff5050);display:grid;place-items:center;font-size:15px;font-weight:900;color:#fff;box-shadow:0 2px 8px rgba(230,0,35,.3)}
+.logo-tx{font-size:20px;font-weight:900;letter-spacing:-.5px;background:linear-gradient(135deg,#e60023,#ff5050);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nl{display:flex;gap:2px}
+.nl a{padding:9px 16px;border-radius:24px;font-weight:700;font-size:14px;color:var(--text);cursor:pointer;transition:background .15s;white-space:nowrap;user-select:none}
+.nl a:hover,.nl a.act{background:var(--text);color:#fff}
+.sw{flex:1;max-width:580px;background:var(--bg);border-radius:24px;display:flex;align-items:center;height:44px;padding:0 14px;gap:8px;transition:box-shadow .2s}
+.sw:focus-within{box-shadow:0 0 0 3px rgba(230,0,35,.15)}
+.sw svg{flex-shrink:0;color:var(--muted);cursor:pointer}
+.sw input{flex:1;border:none;background:transparent;outline:none;font-size:14px;color:var(--text)}
+.sw input::placeholder{color:var(--muted)}
+.nr{margin-left:auto;display:flex;align-items:center;gap:8px}
+.btn{padding:10px 20px;border-radius:24px;border:none;font-weight:700;font-size:13px;cursor:pointer;transition:background .15s}
+.btn-r{background:var(--red);color:#fff}.btn-r:hover{background:var(--redd)}
+.btn-g{background:var(--bg);color:var(--text)}.btn-g:hover{background:#e0e0e0}
+.av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#f9a825,#e64a19);display:grid;place-items:center;font-weight:800;color:#fff;font-size:13px;cursor:pointer;flex-shrink:0;border:2px solid transparent;transition:border .15s}
+.av:hover{border-color:var(--red)}
+
+/* PILLS */
+.pb{position:fixed;top:var(--nav);left:0;right:0;z-index:190;background:var(--white);padding:8px 16px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid rgba(0,0,0,.06)}
+.pb::-webkit-scrollbar{display:none}
+.pill{padding:8px 16px;border-radius:20px;white-space:nowrap;font-size:13px;font-weight:600;cursor:pointer;background:var(--bg);color:var(--text);border:none;transition:background .15s}
+.pill:hover{background:#d4d4d4}
+.pill.act{background:var(--text);color:#fff}
+
+/* MAIN */
+main{padding-top:calc(var(--nav) + var(--pbar) + 16px);padding-bottom:60px;padding-left:12px;padding-right:12px}
+.grid{columns:5 220px;column-gap:12px}
+@media(max-width:1200px){.grid{columns:4 200px}}
+@media(max-width:900px){.grid{columns:3 180px}}
+@media(max-width:600px){.grid{columns:2 150px}.nl{display:none}.btn-g{display:none}.logo-tx{display:none}}
+
+/* PIN */
+.pin{break-inside:avoid;margin-bottom:12px;border-radius:var(--r);overflow:hidden;cursor:pointer;position:relative;background:var(--white);transition:transform .2s,box-shadow .2s}
+.pin:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.piw{position:relative;overflow:hidden}
+.piw img{width:100%;display:block;transition:transform .4s ease}
+.pin:hover .piw img{transform:scale(1.05)}
+.ov{position:absolute;inset:0;opacity:0;transition:opacity .2s;display:flex;flex-direction:column;justify-content:space-between;padding:10px}
+.pin:hover .ov{opacity:1}
+.ovt{display:flex;justify-content:flex-end;align-items:center;gap:6px}
+.ovb{display:flex;justify-content:space-between;align-items:flex-end}
+.ovsv{background:var(--red);color:#fff;border:none;border-radius:20px;padding:8px 18px;font-weight:700;font-size:13px;cursor:pointer}
+.ovsv:hover{background:var(--redd)}
+.ovic{width:32px;height:32px;border-radius:50%;background:#fff;border:none;cursor:pointer;display:grid;place-items:center;font-size:14px;transition:transform .15s;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.ovic:hover{transform:scale(1.12)}
+.ovic.hd{background:#fff0f2}
+.cbadge{background:rgba(0,0,0,.55);backdrop-filter:blur(4px);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:12px;text-transform:uppercase;letter-spacing:.3px}
+.ovvs{background:rgba(255,255,255,.92);color:var(--text);border:none;border-radius:20px;padding:7px 14px;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px}
+.ovvs:hover{background:#fff}
+.pf{padding:8px 10px 10px}
+.pt{font-size:13px;font-weight:700;line-height:1.35}
+.pm{margin-top:5px;display:flex;align-items:center;gap:6px}
+.pav{width:22px;height:22px;border-radius:50%;object-fit:cover;flex-shrink:0}
+.pnm{font-size:11px;color:var(--muted);font-weight:600;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.plk{display:flex;align-items:center;gap:3px;font-size:11px;color:var(--muted)}
+.plk svg{color:var(--red)}
+
+/* MODALS */
+.bd{display:none;position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.45);backdrop-filter:blur(3px);align-items:center;justify-content:center}
+.bd.op{display:flex}
+.md{background:#fff;border-radius:24px;padding:36px 40px;width:100%;max-width:400px;position:relative;box-shadow:0 24px 64px rgba(0,0,0,.22);animation:popIn .2s cubic-bezier(.34,1.56,.64,1)}
+.md.wd{max-width:540px}
+@keyframes popIn{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
+.md h2{font-size:22px;font-weight:800;margin-bottom:4px}
+.md p{color:var(--muted);font-size:13px;margin-bottom:20px}
+.mcls{position:absolute;top:14px;right:16px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);padding:4px;border-radius:50%}
+.mcls:hover{background:var(--bg)}
+.md input,.md select{width:100%;padding:12px 14px;border-radius:12px;border:2px solid #e8e8e8;font-size:13px;outline:none;margin-bottom:10px;transition:border .15s;font-family:inherit;background:#fff;color:var(--text)}
+.md input:focus,.md select:focus{border-color:var(--red)}
+.md .btn{width:100%;padding:13px;font-size:14px;border-radius:12px;margin-top:4px}
+.slink{text-align:center;margin-top:14px;font-size:12px;color:var(--muted)}
+.slink a{color:var(--red);font-weight:700;cursor:pointer}
+.prof-av{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#f9a825,#e64a19);display:grid;place-items:center;font-size:22px;font-weight:900;color:#fff;flex-shrink:0}
+.sbox{flex:1;background:var(--bg);border-radius:12px;padding:12px;text-align:center}
+.snum{font-size:20px;font-weight:800}
+.slbl{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* DROP ZONE */
+#uprev{width:100%;border-radius:12px;display:none;margin-bottom:10px;max-height:200px;object-fit:cover;cursor:pointer}
+.dz{border:2px dashed #d0d0d0;border-radius:14px;height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:border .2s,background .2s;margin-bottom:10px}
+.dz:hover{border-color:var(--red);background:#fff5f5}
+.dz input{display:none}
+.dz svg{color:#bbb}
+.dz span{font-size:12px;color:var(--muted)}
+
+/* SAVED PANEL */
+.panel{display:none;position:fixed;top:0;right:0;bottom:0;width:320px;background:#fff;z-index:300;box-shadow:-6px 0 28px rgba(0,0,0,.12);flex-direction:column}
+.panel.op{display:flex;animation:slideIn .22s ease}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.ph{padding:18px 16px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f0f0f0}
+.ph h3{font-size:16px;font-weight:800}
+.ph button{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);padding:4px;border-radius:50%}
+.pb2{padding:12px;overflow-y:auto;flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.pb2 img{width:100%;border-radius:10px;aspect-ratio:1;object-fit:cover}
+.pe{grid-column:1/-1;padding:40px 16px;text-align:center;color:var(--muted);font-size:13px}
+
+/* TOAST */
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(16px);background:#111;color:#fff;padding:9px 20px;border-radius:20px;font-size:12px;font-weight:600;opacity:0;transition:opacity .25s,transform .25s;z-index:600;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* FAB */
+.fab{position:fixed;bottom:28px;right:28px;z-index:250;width:52px;height:52px;border-radius:50%;background:var(--red);color:#fff;border:none;font-size:26px;cursor:pointer;box-shadow:0 4px 16px rgba(230,0,35,.4);display:grid;place-items:center;transition:background .15s,transform .15s}
+.fab:hover{background:var(--redd);transform:scale(1.08)}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#">
+    <div class="logo-ic">Pm</div>
+    <span class="logo-tx">Picmage</span>
+  </a>
+  <div class="nl">
+    <a id="nh" class="act">Home</a>
+    <a id="nc">Create</a>
+    <a id="ns">Saved</a>
+  </div>
+  <div class="sw">
+    <svg id="si" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input id="sinp" type="text" placeholder="Search ideas, people..."/>
+  </div>
+  <div class="nr">
+    <button class="btn btn-g" id="bln">Log in</button>
+    <button class="btn btn-r" id="bsu">Sign up</button>
+    <div class="av" id="bpr">A</div>
+  </div>
+</nav>
+
+<div class="pb">
+  <button class="pill act" data-cat="all">All</button>
+  <button class="pill" data-cat="ai art">AI Art</button>
+  <button class="pill" data-cat="anime">Anime</button>
+  <button class="pill" data-cat="pc wallpaper">PC Wallpaper</button>
+  <button class="pill" data-cat="phone wallpaper">Phone Wallpaper</button>
+  <button class="pill" data-cat="interior design">Interior Design</button>
+  <button class="pill" data-cat="fashion">Fashion</button>
+  <button class="pill" data-cat="food & drink">Food &amp; Drink</button>
+  <button class="pill" data-cat="travel">Travel</button>
+  <button class="pill" data-cat="photography">Photography</button>
+  <button class="pill" data-cat="art">Art</button>
+  <button class="pill" data-cat="architecture">Architecture</button>
+  <button class="pill" data-cat="fitness">Fitness</button>
+  <button class="pill" data-cat="beauty">Beauty</button>
+  <button class="pill" data-cat="technology">Technology</button>
+  <button class="pill" data-cat="nature">Nature</button>
+  <button class="pill" data-cat="illustration">Illustration</button>
+  <button class="pill" data-cat="minimalism">Minimalism</button>
+  <button class="pill" data-cat="diy & crafts">DIY &amp; Crafts</button>
+</div>
+
+<main><div class="grid" id="grid"></div></main>
+<button class="fab" id="fab">+</button>
+
+<!-- LOGIN -->
+<div class="bd" id="mln">
+  <div class="md">
+    <button class="mcls" data-close="mln">&times;</button>
+    <h2>Welcome back</h2>
+    <p>Log in to your Picmage account</p>
+    <input type="email" id="le" placeholder="Email address"/>
+    <input type="password" id="lp" placeholder="Password"/>
+    <button class="btn btn-r" id="dln">Log in</button>
+    <div class="slink">No account? <a onclick="swm('mln','msu')">Sign up</a></div>
+  </div>
+</div>
+
+<!-- SIGNUP -->
+<div class="bd" id="msu">
+  <div class="md">
+    <button class="mcls" data-close="msu">&times;</button>
+    <h2>Join Picmage</h2>
+    <p>Create your free account</p>
+    <input type="text" id="sn" placeholder="Full name"/>
+    <input type="email" id="se" placeholder="Email address"/>
+    <input type="password" id="sp" placeholder="Password (min 6 chars)"/>
+    <button class="btn btn-r" id="dsu">Sign up</button>
+    <div class="slink">Have an account? <a onclick="swm('msu','mln')">Log in</a></div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="bd" id="mpr">
+  <div class="md">
+    <button class="mcls" data-close="mpr">&times;</button>
+    <h2>My Profile</h2>
+    <p>Your Picmage account</p>
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+      <div class="prof-av" id="pav">A</div>
+      <div>
+        <div id="pnm" style="font-size:17px;font-weight:800"></div>
+        <div id="pem" style="font-size:12px;color:var(--muted);margin-top:2px"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;margin-bottom:22px">
+      <div class="sbox"><div class="snum" id="ppc">0</div><div class="slbl">Pins Created</div></div>
+      <div class="sbox"><div class="snum" id="psc">0</div><div class="slbl">Pins Saved</div></div>
+    </div>
+    <button class="btn btn-r" onclick="cls('mpr')" style="width:100%;padding:13px;border-radius:12px;font-size:14px">Close</button>
+  </div>
+</div>
+
+<!-- CREATE -->
+<div class="bd" id="mcr">
+  <div class="md wd">
+    <button class="mcls" data-close="mcr">&times;</button>
+    <h2>Create Pin</h2>
+    <p>Upload an image and share your idea</p>
+    <img id="uprev" alt="preview" onclick="resetUpload()"/>
+    <label class="dz" id="dzone">
+      <input type="file" accept="image/*" id="ufi"/>
+      <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <span>Click to upload or drag &amp; drop</span>
+      <span style="font-size:11px;color:#bbb">PNG, JPG, GIF, WEBP — max 20MB</span>
+    </label>
+    <input type="text" id="ptitle" placeholder="Add a title"/>
+    <select id="pcat">
+      <option value="">— Select category —</option>
+      <option value="ai art">AI Art</option>
+      <option value="anime">Anime</option>
+      <option value="pc wallpaper">PC Wallpaper</option>
+      <option value="phone wallpaper">Phone Wallpaper</option>
+      <option value="interior design">Interior Design</option>
+      <option value="fashion">Fashion</option>
+      <option value="food & drink">Food &amp; Drink</option>
+      <option value="travel">Travel</option>
+      <option value="photography">Photography</option>
+      <option value="art">Art</option>
+      <option value="architecture">Architecture</option>
+      <option value="fitness">Fitness</option>
+      <option value="beauty">Beauty</option>
+      <option value="technology">Technology</option>
+      <option value="nature">Nature</option>
+      <option value="illustration">Illustration</option>
+      <option value="minimalism">Minimalism</option>
+      <option value="diy & crafts">DIY &amp; Crafts</option>
+    </select>
+    <button class="btn btn-r" id="dpub" style="width:100%;padding:13px;border-radius:12px;font-size:14px">Publish Pin</button>
+  </div>
+</div>
+
+<!-- SAVED PANEL -->
+<div class="panel" id="spanel">
+  <div class="ph">
+    <h3>&#x2764;&#xFE0F; Saved Pins</h3>
+    <button onclick="closep()">&times;</button>
+  </div>
+  <div class="pb2" id="sbody"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var G  = function(id){ return document.getElementById(id); };
+var on = function(el,ev,fn){ el.addEventListener(ev,fn); };
+
+/* ── MODAL ── */
+function opn(id){ G(id).classList.add('op'); }
+function cls(id){ G(id).classList.remove('op'); }
+function swm(a,b){ cls(a); opn(b); }
+
+document.querySelectorAll('.mcls').forEach(function(b){
+  on(b,'click',function(){ cls(b.dataset.close); });
+});
+document.querySelectorAll('.bd').forEach(function(bd){
+  on(bd,'click',function(e){ if(e.target===bd) bd.classList.remove('op'); });
+});
+
+/* ── TOAST ── */
+var toastT;
+function toast(msg){
+  var t=G('toast'); t.textContent=msg; t.classList.add('on');
+  clearTimeout(toastT); toastT=setTimeout(function(){ t.classList.remove('on'); },2600);
+}
+
+/* ── AUTH ── */
+var user  = JSON.parse(localStorage.getItem('pm_user')||'null');
+var users = JSON.parse(localStorage.getItem('pm_users')||'{}');
+
+function applyUser(name,email){
+  user={name:name,email:email};
+  localStorage.setItem('pm_user',JSON.stringify(user));
+  var ini=name.trim().split(' ').map(function(w){return w[0];}).join('').toUpperCase().slice(0,2);
+  G('bpr').textContent=ini;
+  G('bln').textContent='Log out';
+  G('bsu').style.display='none';
+}
+function clearUser(){
+  user=null; localStorage.removeItem('pm_user');
+  G('bpr').textContent='A';
+  G('bln').textContent='Log in';
+  G('bsu').style.display='';
+}
+if(user) applyUser(user.name,user.email);
+
+on(G('bln'),'click',function(){
+  if(user){ clearUser(); toast('Logged out. See you soon!'); }
+  else opn('mln');
+});
+on(G('bsu'),'click',function(){ opn('msu'); });
+
+on(G('dln'),'click',function(){
+  var em=G('le').value.trim(), pw=G('lp').value.trim();
+  if(!em||!pw){ toast('Please fill in all fields.'); return; }
+  if(!users[em]){ toast('No account found. Sign up first!'); return; }
+  if(users[em].pass!==pw){ toast('Wrong password. Try again.'); return; }
+  applyUser(users[em].name,em);
+  cls('mln'); G('le').value=''; G('lp').value='';
+  toast('Welcome back, '+users[em].name+'!');
+});
+
+on(G('dsu'),'click',function(){
+  var nm=G('sn').value.trim(), em=G('se').value.trim(), pw=G('sp').value.trim();
+  if(!nm||!em||!pw){ toast('Please fill in all fields.'); return; }
+  if(!/^[^@]+@[^@]+\.[^@]+$/.test(em)){ toast('Enter a valid email.'); return; }
+  if(pw.length<6){ toast('Password must be at least 6 characters.'); return; }
+  if(users[em]){ toast('Account exists. Log in!'); swm('msu','mln'); return; }
+  users[em]={name:nm,pass:pw};
+  localStorage.setItem('pm_users',JSON.stringify(users));
+  G('sn').value=''; G('se').value=''; G('sp').value='';
+  cls('msu'); toast('Account created! Please log in.'); opn('mln');
+});
+
+on(G('bpr'),'click',function(){
+  if(!user){ toast('Please log in to view your profile.'); return; }
+  var ini=user.name.trim().split(' ').map(function(w){return w[0];}).join('').toUpperCase().slice(0,2);
+  G('pav').textContent=ini; G('pnm').textContent=user.name; G('pem').textContent=user.email;
+  G('ppc').textContent=document.querySelectorAll('#grid .upin').length;
+  G('psc').textContent=saved.length;
+  opn('mpr');
+});
+
+/* ── NAV ── */
+function setNav(id){
+  document.querySelectorAll('.nl a').forEach(function(a){ a.classList.remove('act'); });
+  G(id).classList.add('act');
+}
+on(G('nh'),'click',function(){ window.scrollTo({top:0,behavior:'smooth'}); setNav('nh'); });
+on(G('nc'),'click',function(){ opn('mcr'); setNav('nc'); });
+on(G('ns'),'click',function(){ openp(); setNav('ns'); });
+on(G('fab'),'click',function(){ opn('mcr'); });
+
+/* ── SEARCH ── */
+on(G('si'),'click',function(){ doSearch(); });
+on(G('sinp'),'keydown',function(e){ if(e.key==='Enter') doSearch(); });
+on(G('sinp'),'input',function(e){ if(!e.target.value.trim()) showAll(); });
+function doSearch(){
+  var q=G('sinp').value.trim().toLowerCase(); if(!q) return;
+  var n=0;
+  document.querySelectorAll('#grid .pin').forEach(function(p){
+    var t=(p.querySelector('.pt')||{}).textContent||'';
+    var a=(p.querySelector('.pnm')||{}).textContent||'';
+    var m=t.toLowerCase().includes(q)||a.toLowerCase().includes(q);
+    p.style.display=m?'':'none'; if(m) n++;
+  });
+  toast(n+' result'+(n!==1?'s':'')+' for "'+G('sinp').value.trim()+'"');
+}
+function showAll(){ document.querySelectorAll('#grid .pin').forEach(function(p){ p.style.display=''; }); }
+
+/* ── PILLS ── */
+var activeCat='all';
+document.querySelectorAll('.pill').forEach(function(pill){
+  on(pill,'click',function(){
+    document.querySelectorAll('.pill').forEach(function(p){ p.classList.remove('act'); });
+    pill.classList.add('act');
+    activeCat=pill.dataset.cat;
+    filterGrid();
+  });
+});
+function filterGrid(){
+  document.querySelectorAll('#grid .pin').forEach(function(p){
+    if(activeCat==='all'){ p.style.display=''; return; }
+    p.style.display=(p.dataset.cat||'')===activeCat?'':'none';
+  });
+}
+
+/* ── SAVED ── */
+var saved=[];
+function openp(){ G('spanel').classList.add('op'); renderSaved(); }
+function closep(){ G('spanel').classList.remove('op'); }
+function renderSaved(){
+  var g=G('sbody');
+  if(!saved.length){ g.innerHTML='<div class="pe">No saved pins yet.<br>Tap the heart on any pin.</div>'; return; }
+  g.innerHTML=saved.map(function(s){ return '<img src="'+s+'" alt="" loading="lazy"/>'; }).join('');
+}
+
+/* ── DOWNLOAD ── */
+async function dlImg(src,title){
+  toast('Downloading...');
+  try{
+    var r=await fetch(src), b=await r.blob(), u=URL.createObjectURL(b), a=document.createElement('a');
+    a.href=u; a.download=(title||'picmage')+'.jpg'; a.click(); URL.revokeObjectURL(u);
+    toast('Downloaded!');
+  }catch(e){ toast('Download failed. Try again.'); }
+}
+
+/* ── SVGs ── */
+var DL  ='<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+var VIS ='<svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
+var HRT ='<svg width="11" height="11" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+
+/* ── BUILD PIN ── */
+function buildPin(src,h,title,author,av,likes,cat,natural){
+  var imgStyle=natural?'width:100%;display:block;':'height:'+h+'px;width:100%;object-fit:cover';
+  return '<div class="pin" data-cat="'+(cat||'').toLowerCase()+'">'
+    +'<div class="piw"><img src="'+src+'" alt="'+title+'" loading="lazy" style="'+imgStyle+'"/>'
+    +'<div class="ov">'
+    +'<div class="ovt"><button class="ovsv">Save</button>'
+    +'<button class="ovic ovic-h">&#x1F90D;</button>'
+    +'<button class="ovic ovic-d">'+DL+'</button></div>'
+    +'<div class="ovb"><button class="ovvs">'+VIS+' Visit</button>'
+    +(cat?'<span class="cbadge">'+cat+'</span>':'')
+    +'</div></div></div>'
+    +'<div class="pf"><div class="pt">'+title+'</div>'
+    +'<div class="pm"><img class="pav" src="https://i.pravatar.cc/48?img='+av+'" alt=""/>'
+    +'<span class="pnm">'+author+'</span>'
+    +'<span class="plk">'+HRT+likes+'</span></div></div></div>';
+}
+
+/* ── GRID CLICK ── */
+on(G('grid'),'click',function(e){
+  var pin=e.target.closest('.pin'); if(!pin) return;
+  var img=pin.querySelector('img'), src=img?img.src:'';
+  var title=(pin.querySelector('.pt')||{}).textContent||'picmage';
+  if(e.target.closest('.ovic-d')){ e.stopPropagation(); dlImg(src,title); }
+  else if(e.target.closest('.ovic-h')){
+    e.stopPropagation();
+    var btn=e.target.closest('.ovic-h'), idx=saved.indexOf(src);
+    if(idx===-1){ saved.push(src); btn.classList.add('hd'); btn.innerHTML='&#x2764;&#xFE0F;'; toast('Saved!'); }
+    else{ saved.splice(idx,1); btn.classList.remove('hd'); btn.innerHTML='&#x1F90D;'; toast('Removed from saved.'); }
+  }
+  else if(e.target.closest('.ovsv')){ e.stopPropagation(); toast('"'+title+'" saved!'); }
+});
+
+/* ── STATIC PINS ── */
+var STATIC=[
+  {src:'https://picsum.photos/seed/interior1/400/560',h:280,title:'Minimalist Living Room Vibes',author:'Sofia Lee',av:1,likes:'2.4k',cat:'interior design'},
+  {src:'https://picsum.photos/seed/fashion2/400/300',h:220,title:'Summer Street Style 2025',author:'Maya Khan',av:5,likes:'5.1k',cat:'fashion'},
+  {src:'https://picsum.photos/seed/food3/400/500',h:260,title:'Aesthetic Brunch Spread',author:'Lena Park',av:9,likes:'3.7k',cat:'food & drink'},
+  {src:'https://picsum.photos/seed/travel4/400/340',h:200,title:'Santorini at Golden Hour',author:'James Oliver',av:12,likes:'9.2k',cat:'travel'},
+  {src:'https://picsum.photos/seed/forest5/400/480',h:250,title:'Misty Forest Photography',author:'Chloe Davis',av:15,likes:'6.8k',cat:'photography'},
+  {src:'https://picsum.photos/seed/arch6/400/360',h:210,title:'Modern Brutalist Architecture',author:'Noah Redd',av:20,likes:'4.0k',cat:'architecture'},
+  {src:'https://picsum.photos/seed/abstract7/400/600',h:300,title:'Abstract Digital Art Series',author:'Aria Blake',av:25,likes:'11.3k',cat:'art'},
+  {src:'https://picsum.photos/seed/yoga8/400/380',h:220,title:'Morning Yoga Routine Goals',author:'Zoe Watts',av:30,likes:'7.5k',cat:'fitness'},
+  {src:'https://picsum.photos/seed/beauty9/400/520',h:270,title:'Glowy Skincare Routine',author:'Emma Tan',av:33,likes:'8.9k',cat:'beauty'},
+  {src:'https://picsum.photos/seed/nature10/400/300',h:190,title:'Wildflower Fields of Iceland',author:'Lars Berg',av:40,likes:'14.1k',cat:'nature'},
+  {src:'https://picsum.photos/seed/kawaii11/400/440',h:240,title:'Kawaii Character Illustration',author:'Yuki Mori',av:44,likes:'18.6k',cat:'illustration'},
+  {src:'https://picsum.photos/seed/craft12/400/340',h:200,title:'Handmade Macrame Wall Art',author:'Clara Sun',av:48,likes:'3.3k',cat:'diy & crafts'},
+  {src:'https://picsum.photos/seed/tech13/400/420',h:230,title:'Minimal Desk Setup',author:'Alex Kim',av:52,likes:'10.0k',cat:'technology'},
+  {src:'https://picsum.photos/seed/minimal14/400/400',h:220,title:'Black & White Minimalism',author:'Hana Wolfe',av:56,likes:'5.6k',cat:'minimalism'},
+  {src:'https://picsum.photos/seed/bedroom15/400/460',h:250,title:'Boho Bedroom Makeover',author:'Nora Jules',av:60,likes:'12.7k',cat:'interior design'},
+  {src:'https://picsum.photos/seed/lake16/400/420',h:230,title:'Serene Lake Reflection',author:'Ethan Cole',av:65,likes:'16.2k',cat:'nature'},
+];
+
+var grid=G('grid');
+STATIC.forEach(function(p){
+  var d=document.createElement('div');
+  d.innerHTML=buildPin(p.src,p.h,p.title,p.author,p.av,p.likes,p.cat,false);
+  grid.appendChild(d.firstChild);
+});
+
+/* ── USER PINS (localStorage) ── */
+function saveUPins(){
+  var arr=[];
+  document.querySelectorAll('#grid .upin').forEach(function(p){
+    arr.push({src:p.querySelector('img').src, title:p.querySelector('.pt').textContent, cat:p.dataset.cat||''});
+  });
+  try{ localStorage.setItem('pm_pins',JSON.stringify(arr)); }
+  catch(e){ if(arr.length>1){ arr.shift(); try{ localStorage.setItem('pm_pins',JSON.stringify(arr)); }catch(e2){} } }
+}
+function loadUPins(){
+  var s=localStorage.getItem('pm_pins'); if(!s) return;
+  try{
+    JSON.parse(s).slice().reverse().forEach(function(p){ addUPin(p.src,p.title,p.cat,false); });
+  }catch(e){ localStorage.removeItem('pm_pins'); }
+}
+function addUPin(src,title,cat,save){
+  var authorName=user?user.name:'You';
+  var d=document.createElement('div');
+  d.innerHTML=buildPin(src,0,title,authorName,70,'0',cat,true);
+  var pin=d.firstChild;
+  pin.classList.add('upin');
+  pin.style.animation='popIn .35s ease';
+  grid.insertBefore(pin,grid.firstChild);
+  if(save) saveUPins();
+  filterGrid();
+}
+
+/* ── CREATE PIN ── */
+var uploadSrc='';
+
+on(G('ufi'),'change',function(){
+  var file=this.files[0]; if(!file) return;
+  if(file.size>20*1024*1024){ toast('File too large! Max 20MB.'); return; }
+  var r=new FileReader();
+  r.onload=function(e){
+    uploadSrc=e.target.result;
+    G('uprev').src=uploadSrc; G('uprev').style.display='block';
+    G('dzone').style.display='none';
+  };
+  r.readAsDataURL(file);
+});
+
+on(G('dzone'),'dragover',function(e){ e.preventDefault(); this.style.borderColor='var(--red)'; });
+on(G('dzone'),'dragleave',function(){ this.style.borderColor=''; });
+on(G('dzone'),'drop',function(e){
+  e.preventDefault(); this.style.borderColor='';
+  var file=e.dataTransfer.files[0];
+  if(!file||!file.type.startsWith('image/')) return;
+  var r=new FileReader();
+  r.onload=function(ev){
+    uploadSrc=ev.target.result;
+    G('uprev').src=uploadSrc; G('uprev').style.display='block';
+    G('dzone').style.display='none';
+  };
+  r.readAsDataURL(file);
+});
+
+function resetUpload(){
+  uploadSrc=''; G('uprev').src=''; G('uprev').style.display='none';
+  G('dzone').style.display='flex'; G('ufi').value='';
+}
+
+on(G('dpub'),'click',function(){
+  var title=G('ptitle').value.trim()||'My Pin';
+  var cat=G('pcat').value;
+  if(!uploadSrc){ toast('Please upload an image first!'); return; }
+  addUPin(uploadSrc,title,cat,true);
+  toast('"'+title+'" published!');
+  cls('mcr');
+  resetUpload();
+  G('ptitle').value=''; G('pcat').value='';
+  // switch to correct pill
+  var target=cat||'all';
+  document.querySelectorAll('.pill').forEach(function(p){
+    p.classList.remove('act');
+    if(p.dataset.cat===target) p.classList.add('act');
+  });
+  activeCat=target; filterGrid();
+});
+
+/* ── 100K PINS ── */
+var CATS=['ai art','anime','pc wallpaper','phone wallpaper','interior design','fashion','food & drink','travel','photography','art','architecture','fitness','beauty','technology','nature','illustration','minimalism','diy & crafts'];
+var TITLES={
+  'ai art':['AI Generated Dreamscape','Neural Network Abstract','Diffusion Portrait','Midjourney Fantasy','Concept Art Vision','Stable Diffusion Art','AI Neon City','Surreal AI Landscape','AI Dream Forest','Synthetic Portrait'],
+  'anime':['Anime Cherry Blossom','Manga Style Art','Kawaii Chibi','Sakura Ninja','Samurai Sunset','Mecha Battle','Shonen Hero','Isekai World','Anime Night City','Otaku Room Aesthetic'],
+  'pc wallpaper':['Galaxy 4K Desktop','Mountain Wallpaper 4K','Neon City 4K','Forest Ultrawide','Gaming Wallpaper','Space Desktop','4K Sunset Landscape','Dark Desktop Aesthetic','Abstract 4K','Cyberpunk City 4K'],
+  'phone wallpaper':['Pastel Phone Wallpaper','AMOLED Black','Floral Lock Screen','Sunset Portrait','Minimal iPhone','Anime Phone Wallpaper','Galaxy Phone','Dark City Mobile','Nature Portrait','Abstract Neon Mobile'],
+  'interior design':['Minimalist Living Room','Boho Bedroom','Scandinavian Kitchen','Dark Academia Study','Modern Bathroom','Cozy Reading Nook','Industrial Loft','Japandi Interior','Eclectic Decor','Monochrome Interior'],
+  'fashion':['Street Style Look','Cottagecore Outfit','Dark Academia Fashion','Y2K Style','Minimalist OOTD','Vintage Fashion','Capsule Wardrobe','Aesthetic Outfit','Summer Fashion','Winter Layering'],
+  'food & drink':['Aesthetic Brunch','Matcha Latte Art','Avocado Toast','Charcuterie Board','French Pastry','Smoothie Bowl','Homemade Ramen','Aesthetic Coffee','Fruit Tart','Vegan Plate'],
+  'travel':['Santorini Sunset','Kyoto Bamboo Forest','Amalfi Coast','Swiss Alps Snow','Bali Rice Terrace','Iceland Aurora','Morocco Desert','Maldives Overwater','Paris at Night','Japanese Street'],
+  'photography':['Misty Forest','Golden Hour Portrait','Rainy Street Shot','Long Exposure Stars','Macro Flower','Urban Street Photo','Moody Portrait','B&W Landscape','Bokeh Lights','Cinematic Film Shot'],
+  'art':['Watercolor Painting','Digital Art Abstract','Acrylic Pour Art','Charcoal Sketch','Oil Painting','Line Art Portrait','Surreal Illustration','Impressionist Style','Pop Art','Collage Art'],
+  'architecture':['Brutalist Building','Gothic Cathedral','Modern Glass Tower','Zen Garden','Ancient Temple','Art Deco Facade','Eco Home','Floating Architecture','Underground House','Treehouse Design'],
+  'fitness':['Morning Yoga Flow','Home Gym Setup','Calisthenics Workout','Running Motivation','Pilates Routine','Gym Aesthetic','Stretching Guide','HIIT Workout','Meditation Pose','Cycling Trail'],
+  'beauty':['Glowy Skin Routine','Monochrome Makeup','Skincare Flatlay','Nail Art Inspo','Dewy Foundation','Natural Beauty','Glass Skin Routine','Bold Lip Look','Eye Makeup Tutorial','Clean Beauty'],
+  'technology':['Minimal Desk Setup','Mechanical Keyboard','Triple Monitor Setup','Cable Management','Gaming PC Build','Coding Desk','Smart Home Setup','Tech Flatlay','Productivity Setup','Work From Home Desk'],
+  'nature':['Wildflower Meadow','Autumn Forest Path','Ocean Wave Crash','Mountain Sunrise','Desert Dunes','Rainforest Canopy','Snowy Pine Trees','Lake Reflection','Cherry Blossom Park','Coastal Cliffs'],
+  'illustration':['Character Design','Kawaii Sticker Sheet','Botanical Illustration','Fantasy Map Art','Retro Poster Design','Chibi Character','Concept Art Creature','Manga Panel','Pastel Illustration','Line Art Portrait'],
+  'minimalism':['White Space Design','Minimal Still Life','Monochrome Palette','One Line Art','Clean Architecture','Negative Space Photo','Minimal Typography','Simple Flat Lay','Pure White Aesthetic','Zen Minimal Space'],
+  'diy & crafts':['Macrame Wall Art','Hand Embroidery Hoop','Resin Art Pour','Paper Flower Bouquet','Candle Making','Painted Pottery','Crochet Blanket','Upcycled Furniture','Pressed Flower Frame','Origami Mobile'],
+};
+var AUTHORS=['Sofia Lee','Maya Khan','Lena Park','James Oliver','Chloe Davis','Noah Redd','Aria Blake','Zoe Watts','Emma Tan','Lars Berg','Yuki Mori','Clara Sun','Alex Kim','Hana Wolfe','Nora Jules','Ethan Cole','Mia Rose','Kai Storm','Luna Fox','Ravi Patel','Ren Tanaka','Hiro Sato','Mei Lin','Kira Storm','Zara Nova'];
+var SEEDS={
+  'ai art':['abstract','neon','digital','cosmos','cyber','neural','prism','vortex','glow','fractal'],
+  'anime':['sakura','manga','chibi','ninja','mecha','isekai','kawaii','katana','torii','blossom'],
+  'pc wallpaper':['monitor','gaming','rgb','screen','tech','dark','desktop','ultrawide','cable','led'],
+  'phone wallpaper':['floral','pastel','purple','pink','rose','lavender','bloom','petal','dreamy','cloud'],
+  'interior design':['interior','room','decor','sofa','kitchen','lamp','plant','shelf','floor','ceiling'],
+  'fashion':['fashion','style','outfit','clothes','shoes','bag','coat','dress','jeans','hat'],
+  'food & drink':['food','coffee','brunch','cake','pasta','salad','sushi','soup','bread','dessert'],
+  'travel':['travel','beach','mountain','city','temple','forest','sunset','harbor','desert','jungle'],
+  'photography':['photo','portrait','street','landscape','macro','night','bokeh','film','light','shadow'],
+  'art':['painting','canvas','brush','watercolor','sketch','gallery','artist','studio','color','texture'],
+  'architecture':['building','arch','facade','window','concrete','glass','wood','steel','roof','pillar'],
+  'fitness':['yoga','gym','workout','run','sport','health','stretch','pilates','weights','cardio'],
+  'beauty':['skin','makeup','glow','lipstick','eyeshadow','serum','cream','brush','mirror','vanity'],
+  'technology':['tech','keyboard','monitor','mouse','cable','pc','setup','code','robot','chip'],
+  'nature':['nature','forest','flower','ocean','mountain','sky','river','leaf','sunrise','meadow'],
+  'illustration':['illus','character','chibi','fantasy','cartoon','comic','vector','design','artdraw','sketch'],
+  'minimalism':['minimal','white','clean','simple','mono','line','space','pure','zen','calm'],
+  'diy & crafts':['craft','diy','macrame','knit','paint','pottery','candle','sew','resin','paper'],
+};
+var HEIGHTS={
+  'ai art':[380,420,460,500,440],'anime':[400,460,500,440,480],
+  'pc wallpaper':[240,250,260,230,255],'phone wallpaper':[820,860,900,780,840],
+  'interior design':[380,420,460,400,440],'fashion':[440,480,400,460,500],
+  'food & drink':[300,340,380,320,360],'travel':[360,400,440,380,420],
+  'photography':[460,500,420,480,440],'art':[400,460,500,420,440],
+  'architecture':[340,380,420,360,400],'fitness':[360,400,380,340,420],
+  'beauty':[420,460,400,440,480],'technology':[360,400,340,380,420],
+  'nature':[400,440,480,420,460],'illustration':[420,460,400,440,480],
+  'minimalism':[360,400,340,380,420],'diy & crafts':[380,420,360,400,440],
+};
+
+var TOTAL=100000, BATCH=40, rendered=STATIC.length;
+
+function makePin(i){
+  var cat=CATS[i%CATS.length];
+  var tlist=TITLES[cat], slist=SEEDS[cat], hlist=HEIGHTS[cat];
+  var title=tlist[i%tlist.length]+' '+(Math.floor(i/tlist.length)+1);
+  var seed=slist[i%slist.length]+(i+100);
+  var h=hlist[i%hlist.length];
+  var w=cat==='pc wallpaper'?600:400;
+  var src='https://picsum.photos/seed/'+seed+'/'+w+'/'+h;
+  var author=AUTHORS[i%AUTHORS.length];
+  var av=(i%68)+1;
+  var likes=((i*41+17)%19800/10).toFixed(1)+'k';
+  return buildPin(src,h,title,author,av,likes,cat,false);
+}
+
+function renderBatch(){
+  if(rendered>=TOTAL) return;
+  var end=Math.min(rendered+BATCH,TOTAL);
+  var tmp=document.createElement('div'), html='';
+  for(var i=rendered;i<end;i++) html+=makePin(i);
+  tmp.innerHTML=html;
+  var frag=document.createDocumentFragment();
+  while(tmp.firstChild) frag.appendChild(tmp.firstChild);
+  grid.appendChild(frag);
+  rendered=end; filterGrid();
+}
+
+var sen=document.createElement('div'); sen.style.height='1px';
+document.querySelector('main').appendChild(sen);
+new IntersectionObserver(function(e){ if(e[0].isIntersecting) renderBatch(); },{rootMargin:'500px'}).observe(sen);
+
+loadUPins();
+renderBatch();
+</script>
+</body>
+</html>
